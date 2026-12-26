@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý đánh giá | ElectroMart Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/sidebar :: sidebar('reviews')}"></div>
+<main class="admin-main">
+    <header class="admin-topbar">
+        <div class="topbar-title">
+            <h1>Quản lý đánh giá</h1>
+            <p>Theo dõi nhận xét của khách hàng, phản hồi và quản lý hiển thị trên cửa hàng.</p>
+        </div>
+    </header>
+
+    <section class="admin-content order-management">
+        <div class="cart-alert cart-success" th:if="${success}" th:text="${success}"></div>
+        <div class="cart-alert cart-error" th:if="${error}" th:text="${error}"></div>
+
+        <div class="order-summary-grid">
+            <a class="order-summary-card" th:href="@{/admin/reviews}"
+               th:classappend="${selectedRating == null and !lowRating and selectedVisibility == ''} ? ' is-selected' : ''">
+                <span>Tổng đánh giá</span>
+                <strong th:text="${stats.totalReviews}">0</strong>
+            </a>
+            <div class="order-summary-card">
+                <span>Điểm trung bình</span>
+                <strong th:text="${stats.totalReviews > 0 ? stats.formattedAverage() + ' ★' : '0.0 ★'}">0.0 ★</strong>
+            </div>
+            <a class="order-summary-card" th:href="@{/admin/reviews(rating=5)}"
+               th:classappend="${selectedRating == 5} ? ' is-selected' : ''">
+                <span>Đánh giá 5 sao</span>
+                <strong th:text="${stats.fiveStarCount}">0</strong>
+            </a>
+            <a class="order-summary-card" th:href="@{/admin/reviews(lowRating=true)}"
+               th:classappend="${lowRating} ? ' is-selected' : ''">
+                <span>Đánh giá thấp (1–2 ★)</span>
+                <strong th:text="${stats.lowRatingCount}">0</strong>
+            </a>
+            <a class="order-summary-card" th:href="@{/admin/reviews(visibility='hidden')}"
+               th:classappend="${selectedVisibility == 'hidden'} ? ' is-selected' : ''">
+                <span>Đang ẩn</span>
+                <strong th:text="${stats.hiddenCount}">0</strong>
+            </a>
+            <div class="order-summary-card">
+                <span>Chưa phản hồi</span>
+                <strong th:text="${stats.pendingReplyCount}">0</strong>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <div class="content-header order-list-header">
+                <div>
+                    <h2>Danh sách đánh giá</h2>
+                    <p class="order-result-count">Đang hiển thị <strong th:text="${#lists.size(reviews)}">0</strong> đánh giá phù hợp</p>
+                </div>
+            </div>
+
+            <div class="order-filter">
+                <form th:action="@{/admin/reviews}" method="get">
+                    <label class="sr-only" for="review-search">Tìm đánh giá</label>
+                    <input id="review-search" class="form-control order-search-input" type="search" name="q"
+                           placeholder="Tên sản phẩm, khách hàng, email hoặc nội dung đánh giá" th:value="${searchQuery}">
+                    <label class="sr-only" for="review-rating-filter">Lọc số sao</label>
+                    <select id="review-rating-filter" name="rating">
+                        <option value="" th:selected="${selectedRating == null}">Tất cả số sao</option>
+                        <option th:each="star : ${#numbers.sequence(5, 1, -1)}"
+                                th:value="${star}"
+                                th:selected="${selectedRating != null and selectedRating == star}"
+                                th:text="${star + ' sao'}">5 sao</option>
+                    </select>
+                    <label class="sr-only" for="review-visibility-filter">Lọc trạng thái</label>
+                    <select id="review-visibility-filter" name="visibility">
+                        <option value="" th:selected="${selectedVisibility == ''}">Tất cả hiển thị</option>
+                        <option value="visible" th:selected="${selectedVisibility == 'visible'}">Đang hiển thị</option>
+                        <option value="hidden" th:selected="${selectedVisibility == 'hidden'}">Đang ẩn</option>
+                    </select>
+                    <button class="btn btn-primary" type="submit">Lọc đánh giá</button>
+                    <a class="btn btn-secondary" th:href="@{/admin/reviews}">Xóa lọc</a>
+                </form>
+            </div>
+
+            <div class="table-responsive" th:if="${!#lists.isEmpty(reviews)}">
+                <table class="data-table review-admin-table">
+                    <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Khách hàng</th>
+                        <th>Đánh giá &amp; Nội dung</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="review : ${reviews}">
+                        <td>
+                            <div class="order-product-cell">
+                                <img class="order-product-image"
+                                     th:if="${review.productImageUrl != null and !#strings.isEmpty(review.productImageUrl)}"
+                                     th:src="${review.productImageUrl}"
+                                     th:alt="${review.productName}">
+                                <div>
+                                    <a class="order-id-link" th:href="@{/products/{id}(id=${review.productId})}"
+                                       target="_blank" th:text="${review.productName}">Tên sản phẩm</a>
+                                    <small class="order-subline" th:text="${'SP #' + review.productId}">SP #1</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <strong th:text="${review.customerName}">Khách hàng</strong>
+                            <small class="order-subline" th:text="${review.customerEmail}">email@example.com</small>
+                            <span class="badge badge-success review-verified-tag" th:if="${review.verifiedPurchase}">✓ Đã mua hàng</span>
+                        </td>
+                        <td class="review-content-cell">
+                            <div class="review-admin-stars-row">
+                                <span class="review-admin-stars" th:aria-label="${review.rating + ' trên 5 sao'}">
+                                    <span th:each="s : ${#numbers.sequence(1, 5)}"
+                                          th:classappend="${s <= review.rating} ? ' is-filled' : ''">★</span>
+                                </span>
+                                <strong th:text="${review.rating + '/5'}">5/5</strong>
+                                <span class="order-date" th:text="${review.createdAt}">01/01/2026</span>
+                                <span class="order-subline" th:if="${review.edited}" style="display:inline;margin-top:0;">· Đã sửa</span>
+                            </div>
+                            <p class="review-admin-comment" th:if="${review.comment != null and !#strings.isEmpty(review.comment)}"
+                               th:text="${review.comment}">Nội dung</p>
+                            <p class="review-admin-comment is-empty" th:unless="${review.comment != null and !#strings.isEmpty(review.comment)}">
+                                (Không có nhận xét chi tiết)
+                            </p>
+
+                            <div class="review-admin-reply-box" th:if="${review.adminReply != null and !#strings.isEmpty(review.adminReply)}">
+                                <strong>Phản hồi của shop:</strong>
+                                <span th:text="${review.adminReply}">Cảm ơn bạn</span>
+                                <small th:if="${review.repliedAt != null}" th:text="${'(' + review.repliedAt + ')'}"></small>
+                            </div>
+
+                            <details class="review-reply-details">
+                                <summary th:text="${review.adminReply != null and !#strings.isEmpty(review.adminReply) ? 'Chỉnh sửa phản hồi' : 'Phản hồi đánh giá'}">Phản hồi</summary>
+                                <form th:action="@{/admin/reviews/{id}/reply(id=${review.id})}" method="post" class="review-reply-form">
+                                    <input type="hidden" name="rating" th:value="${selectedRating}">
+                                    <input type="hidden" name="visibility" th:value="${selectedVisibility}">
+                                    <input type="hidden" name="q" th:value="${searchQuery}">
+                                    <textarea name="reply" class="form-control" rows="2" maxlength="1000"
+                                              placeholder="Nhập phản hồi của cửa hàng (để trống để xóa phản hồi)..."
+                                              th:text="${review.adminReply}"></textarea>
+                                    <button type="submit" class="btn btn-primary btn-sm">Lưu phản hồi</button>
+                                </form>
+                            </details>
+                        </td>
+                        <td>
+                            <span class="badge badge-success" th:if="${review.visible}">Hiển thị</span>
+                            <span class="badge badge-gray" th:unless="${review.visible}">Đã ẩn</span>
+                        </td>
+                        <td>
+                            <div class="review-admin-actions">
+                                <form th:action="@{/admin/reviews/{id}/toggle-visibility(id=${review.id})}" method="post">
+                                    <input type="hidden" name="rating" th:value="${selectedRating}">
+                                    <input type="hidden" name="visibility" th:value="${selectedVisibility}">
+                                    <input type="hidden" name="q" th:value="${searchQuery}">
+                                    <button type="submit" class="btn btn-secondary btn-sm"
+                                            th:text="${review.visible ? 'Ẩn' : 'Hiện'}">Ẩn</button>
+                                </form>
+                                <form th:action="@{/admin/reviews/{id}/delete(id=${review.id})}" method="post"
+                                      onsubmit="return confirm('Bạn có chắc muốn xóa vĩnh viễn đánh giá này?')">
+                                    <input type="hidden" name="rating" th:value="${selectedRating}">
+                                    <input type="hidden" name="visibility" th:value="${selectedVisibility}">
+                                    <input type="hidden" name="q" th:value="${searchQuery}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="order-empty" th:if="${#lists.isEmpty(reviews)}">
+                <h3>Chưa có đánh giá nào phù hợp</h3>
+                <p>Thử thay đổi bộ lọc hoặc đợi khách hàng gửi đánh giá mới.</p>
+                <a class="btn btn-secondary" th:href="@{/admin/reviews}">Hiện tất cả đánh giá</a>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

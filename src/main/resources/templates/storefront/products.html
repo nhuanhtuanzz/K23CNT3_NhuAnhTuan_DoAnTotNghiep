@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sản phẩm | ElectroMart</title>
+    <link rel="stylesheet" th:href="@{/css/storefront.css}">
+</head>
+<body class="storefront">
+<div th:replace="~{fragments/store-layout :: header(${q})}"></div>
+
+<main class="store-container store-main">
+    <div class="store-breadcrumb"><a th:href="@{/}">Trang chủ</a>　/　Sản phẩm</div>
+    <section class="catalog-heading">
+        <div><h1>Sản phẩm công nghệ</h1><p>Tìm thiết bị phù hợp với nhu cầu và ngân sách của bạn.</p></div>
+        <div class="catalog-count"><strong th:text="${products.totalElements}">0</strong> sản phẩm</div>
+    </section>
+
+    <div class="catalog-layout">
+        <aside class="filter-panel">
+            <h2>Lọc sản phẩm</h2>
+            <form th:action="@{/products}" method="get">
+                <div class="filter-group"><label for="q">Từ khóa</label><input class="filter-control" id="q" name="q" type="search" th:value="${q}" placeholder="Tên, hãng, mô tả"></div>
+                <div class="filter-group"><label for="categoryId">Danh mục</label>
+                    <select class="filter-control" id="categoryId" name="categoryId"><option value="">Tất cả danh mục</option>
+                        <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.tenDanhMuc}" th:selected="${categoryId != null and categoryId == category.id}">Danh mục</option>
+                    </select>
+                </div>
+                <div class="filter-group"><label for="brand">Thương hiệu</label>
+                    <select class="filter-control" id="brand" name="brand"><option value="">Tất cả thương hiệu</option>
+                        <option th:each="item : ${brands}" th:value="${item}" th:text="${item}" th:selected="${brand == item}">Hãng</option>
+                    </select>
+                </div>
+                <div class="filter-group"><span class="filter-label">Khoảng giá (₫)</span>
+                    <div class="price-inputs"><input class="filter-control" name="minPrice" type="number" min="0" step="100000" placeholder="Từ" th:value="${minPrice}"><input class="filter-control" name="maxPrice" type="number" min="0" step="100000" placeholder="Đến" th:value="${maxPrice}"></div>
+                </div>
+                <div class="filter-group"><label class="check-row"><input type="checkbox" name="inStock" value="true" th:checked="${inStock}"> Chỉ xem sản phẩm còn hàng</label></div>
+                <input type="hidden" name="sort" th:value="${sort}">
+                <div class="filter-actions"><button class="store-button" type="submit">Áp dụng bộ lọc</button><a class="store-button store-button-light" th:href="@{/products}">Xóa bộ lọc</a></div>
+            </form>
+        </aside>
+
+        <section aria-label="Danh sách sản phẩm">
+            <div class="catalog-toolbar">
+                <span th:text="${q == '' ? 'Đang hiển thị sản phẩm ElectroMart' : 'Kết quả cho: ' + q}">Danh sách sản phẩm</span>
+                <form th:action="@{/products}" method="get">
+                    <input type="hidden" name="q" th:value="${q}"><input type="hidden" name="categoryId" th:value="${categoryId}">
+                    <input type="hidden" name="brand" th:value="${brand}"><input type="hidden" name="minPrice" th:value="${minPrice}">
+                    <input type="hidden" name="maxPrice" th:value="${maxPrice}"><input type="hidden" name="inStock" th:value="${inStock}">
+                    <label for="sort">Sắp xếp
+                        <select class="filter-control" id="sort" name="sort" th:value="${sort}" onchange="this.form.submit()">
+                            <option value="newest" th:selected="${sort == 'newest'}">Mới cập nhật</option><option value="price-asc" th:selected="${sort == 'price-asc'}">Giá thấp đến cao</option>
+                            <option value="price-desc" th:selected="${sort == 'price-desc'}">Giá cao đến thấp</option><option value="name" th:selected="${sort == 'name'}">Tên A–Z</option>
+                        </select>
+                    </label>
+                </form>
+            </div>
+            <p class="range-alert" th:if="${invalidPriceRange}">Giá tối thiểu đang cao hơn giá tối đa. Hãy điều chỉnh khoảng giá.</p>
+            <div class="product-grid-store">
+                <article class="product-card" th:each="product : ${products.content}">
+                    <a th:href="@{/products/{id}(id=${product.id})}" class="product-card-image">
+                        <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}" th:src="${product.imageUrl}" th:alt="${product.tenSanPham}" loading="lazy">
+                        <span class="product-placeholder" th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}">▧</span>
+                    </a>
+                    <div class="product-card-info">
+                        <p class="product-brand" th:text="${product.thuongHieu != null ? product.thuongHieu : 'ElectroMart'}">Thương hiệu</p>
+                        <a th:href="@{/products/{id}(id=${product.id})}"><h2 class="product-card-name" th:text="${product.tenSanPham}">Tên sản phẩm</h2></a>
+                        <div class="product-rating-chip" th:if="${ratingMap.get(product.id) != null}">
+                            <span class="rating-star">★</span>
+                            <strong th:text="${ratingMap.get(product.id).formattedAverage()}">4.8</strong>
+                            <span th:text="${'(' + ratingMap.get(product.id).totalReviews + ')'}">(1)</span>
+                        </div>
+                        <p class="product-price" th:text="${#numbers.formatDecimal(product.gia, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</p>
+                        <p class="product-stock" th:if="${product.soLuongKho != null and product.soLuongKho > 0}" th:text="${'Còn hàng · ' + product.soLuongKho + ' sản phẩm'}"></p>
+                        <p class="product-stock out-of-stock" th:unless="${product.soLuongKho != null and product.soLuongKho > 0}">Tạm hết hàng</p>
+                        <div class="product-card-actions">
+                            <a class="store-button store-button-light" th:href="@{/products/{id}(id=${product.id})}">Xem chi tiết</a>
+                            <form sec:authorize="hasRole('CUSTOMER')" th:action="@{/cart/add/{productId}(productId=${product.id})}" method="post">
+                                <button class="store-button" type="submit" th:disabled="${product.soLuongKho == null or product.soLuongKho < 1}">Thêm vào giỏ</button>
+                            </form>
+                            <a sec:authorize="isAnonymous()" th:if="${product.soLuongKho != null and product.soLuongKho > 0}" class="store-button" th:href="@{/login}">Đăng nhập để mua</a>
+                            <span sec:authorize="isAnonymous()" th:if="${product.soLuongKho == null or product.soLuongKho < 1}" class="store-button store-button-light">Tạm hết hàng</span>
+                        </div>
+                    </div>
+                </article>
+                <div class="empty-state" th:if="${products.empty}"><h2>Chưa tìm thấy sản phẩm phù hợp</h2><p>Thử bỏ bớt bộ lọc hoặc tìm bằng từ khóa khác nhé.</p><a class="store-button" th:href="@{/products}">Xem tất cả sản phẩm</a></div>
+            </div>
+            <nav class="store-pagination" th:if="${products.totalPages > 1}" aria-label="Phân trang">
+                <a th:if="${products.hasPrevious()}" th:href="@{/products(q=${q},categoryId=${categoryId},brand=${brand},minPrice=${minPrice},maxPrice=${maxPrice},inStock=${inStock},sort=${sort},page=${products.number - 1})}">← Trước</a>
+                <span>Trang <strong th:text="${products.number + 1}">1</strong> / <strong th:text="${products.totalPages}">1</strong></span>
+                <a th:if="${products.hasNext()}" th:href="@{/products(q=${q},categoryId=${categoryId},brand=${brand},minPrice=${minPrice},maxPrice=${maxPrice},inStock=${inStock},sort=${sort},page=${products.number + 1})}">Tiếp →</a>
+            </nav>
+        </section>
+    </div>
+</main>
+<div th:replace="~{fragments/store-layout :: footer}"></div>
+</body>
+</html>

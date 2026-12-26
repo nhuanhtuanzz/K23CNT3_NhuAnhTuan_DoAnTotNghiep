@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chi tiết đơn hàng | ElectroMart Admin</title><link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/sidebar :: sidebar('orders')}"></div>
+<main class="admin-main">
+    <header class="admin-topbar order-detail-topbar">
+        <div class="topbar-title">
+            <a class="admin-back-link" th:href="@{/admin/orders}">← Danh sách đơn hàng</a>
+            <h1>Đơn hàng <span th:text="${'#' + order.id}">#1</span></h1>
+            <p>Đặt lúc <span th:text="${order.orderDate}">01/01/2026</span></p>
+        </div>
+        <span class="order-status order-detail-status" th:classappend="${' status-' + #strings.toLowerCase(order.status)}" th:text="${order.statusLabel}">Trạng thái</span>
+    </header>
+
+    <section class="admin-content">
+        <div class="cart-alert cart-success" th:if="${success}" th:text="${success}"></div>
+        <div class="cart-alert cart-error" th:if="${error}" th:text="${error}"></div>
+
+        <div class="order-cancelled-banner" th:if="${order.status == 'CANCELLED'}">
+            <strong>Đơn hàng đã được hủy</strong><span>Tồn kho đã được hoàn lại. Kiểm tra phương thức thanh toán nếu cần xử lý hoàn tiền.</span>
+        </div>
+        <ol class="order-timeline" th:if="${order.status != 'CANCELLED'}" aria-label="Tiến trình đơn hàng">
+            <li class="order-step is-done"><span class="order-step-dot">1</span><span>Đã đặt</span></li>
+            <li class="order-step" th:classappend="${order.status == 'CONFIRMED'} ? ' is-current' : (${order.status == 'SHIPPING' or order.status == 'COMPLETED'} ? ' is-done' : '')"><span class="order-step-dot">2</span><span>Đã xác nhận</span></li>
+            <li class="order-step" th:classappend="${order.status == 'SHIPPING'} ? ' is-current' : (${order.status == 'COMPLETED'} ? ' is-done' : '')"><span class="order-step-dot">3</span><span>Đang giao</span></li>
+            <li class="order-step" th:classappend="${order.status == 'COMPLETED'} ? ' is-current' : ''"><span class="order-step-dot">4</span><span>Hoàn thành</span></li>
+        </ol>
+
+        <div class="order-admin-grid">
+            <div class="content-card">
+                <div class="content-header"><div><h2>Sản phẩm trong đơn</h2><p class="order-result-count" th:text="${#lists.size(order.items)} + ' mặt hàng'">0 mặt hàng</p></div></div>
+                <div class="table-responsive">
+                    <table class="data-table order-items-table">
+                        <thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Tạm tính</th></tr></thead>
+                        <tbody><tr th:each="item : ${order.items}">
+                            <td><div class="order-product-cell"><img class="order-product-image" th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}" th:src="${item.imageUrl}" th:alt="${item.productName}"><strong th:text="${item.productName}">Tên sản phẩm</strong></div></td>
+                            <td th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                            <td th:text="${item.quantity}">1</td>
+                            <td class="order-amount" th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                        </tr></tbody>
+                    </table>
+                </div>
+                <div class="order-total-line"><span>Tổng đơn</span><strong th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong></div>
+            </div>
+
+            <aside class="content-card order-info-card">
+                <h2>Thông tin giao hàng</h2>
+                <div class="order-info-section"><span class="order-info-label">Người nhận</span><strong th:text="${order.recipientName}">Người nhận</strong><span th:text="${order.recipientPhone}">Số điện thoại</span></div>
+                <div class="order-info-section"><span class="order-info-label">Địa chỉ nhận hàng</span><span th:text="${order.shippingAddress}">Địa chỉ</span></div>
+                <div class="order-info-section"><span class="order-info-label">Tài khoản khách hàng</span><strong th:text="${order.customerName}">Khách hàng</strong><span class="order-customer" th:text="${order.customerEmail}">Email khách</span></div>
+                <div class="order-info-section"><span class="order-info-label">Thanh toán</span><strong th:text="${order.paymentMethod}">Thanh toán khi nhận hàng</strong><span th:text="${order.paymentStatusLabel}">Chờ thu khi giao hàng</span></div>
+                <div class="order-info-section" th:if="${order.note != null and !#strings.isEmpty(order.note)}"><span class="order-info-label">Ghi chú của khách</span><span th:text="${order.note}"></span></div>
+
+                <div class="order-payment-hint" th:if="${order.paymentMethod == 'VNPay' and !order.paymentWasSuccessful and order.status != 'CANCELLED'}">
+                    Chỉ xác nhận và xử lý đơn VNPay sau khi cổng thanh toán xác nhận giao dịch thành công.
+                </div>
+
+                <form class="order-status-form" th:if="${order.status == 'PENDING' or order.status == 'CONFIRMED' or order.status == 'SHIPPING'}"
+                      th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post"
+                      onsubmit="return this.elements.status.value !== 'CANCELLED' || confirm('Hủy đơn hàng này và hoàn số lượng sản phẩm vào kho?')">
+                    <label for="next-status">Cập nhật tiến trình</label>
+                    <select id="next-status" name="status" required>
+                        <option th:if="${order.status == 'PENDING' and (order.paymentMethod != 'VNPay' or order.paymentWasSuccessful)}" value="CONFIRMED">Xác nhận đơn</option>
+                        <option th:if="${order.status == 'PENDING' or order.status == 'CONFIRMED'}" value="CANCELLED">Hủy đơn và hoàn kho</option>
+                        <option th:if="${order.status == 'CONFIRMED'}" value="SHIPPING">Bắt đầu giao hàng</option>
+                        <option th:if="${order.status == 'SHIPPING'}" value="COMPLETED">Đánh dấu hoàn thành</option>
+                    </select>
+                    <button class="btn btn-primary" type="submit">Lưu trạng thái</button>
+                </form>
+            </aside>
+        </div>
+    </section>
+</main>
+</body>
+</html>

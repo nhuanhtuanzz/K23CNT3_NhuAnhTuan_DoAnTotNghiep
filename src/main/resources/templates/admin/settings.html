@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cài đặt | ElectroMart Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/sidebar :: sidebar('settings')}"></div>
+<main class="admin-main">
+    <header class="admin-topbar"><div class="topbar-title"><h1>Cài đặt</h1><p>Cấu hình hoạt động của ElectroMart</p></div></header>
+    <section class="admin-content"><div class="content-card">
+        <div class="content-header"><h2>Cài đặt cửa hàng</h2></div>
+        <div class="form-container"><p>Trang cài đặt đã sẵn sàng theo layout quản trị. Các tùy chọn cấu hình sẽ được bổ sung khi có yêu cầu cụ thể.</p></div>
+    </div></section>
+</main>
+</body>
+</html>

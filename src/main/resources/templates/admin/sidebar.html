@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<aside th:fragment="sidebar(activeTab)" class="admin-sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-brand">
+        <div class="brand-icon">EM</div>
+        <div class="brand-text">
+            <h2>ElectroMart</h2>
+            <span>ADMIN CENTER</span>
+        </div>
+    </div>
+
+    <!-- Menu -->
+    <ul class="sidebar-menu">
+
+        <li>
+            <a th:href="@{/admin/dashboard}"
+               th:classappend="${activeTab == 'dashboard'} ? 'active' : ''">
+                <span>Dashboard</span>
+            </a>
+        </li>
+
+        <li>
+            <a th:href="@{/admin/products}"
+               th:classappend="${activeTab == 'products'} ? 'active' : ''">
+                <span>Sản phẩm</span>
+            </a>
+        </li>
+
+        <li>
+            <a th:href="@{/admin/users}"
+               th:classappend="${activeTab == 'users'} ? 'active' : ''">
+                <span>Người dùng</span>
+            </a>
+        </li>
+
+        <li>
+            <a th:href="@{/admin/orders}"
+               th:classappend="${activeTab == 'orders'} ? 'active' : ''">
+                <span>Đơn hàng</span>
+            </a>
+        </li>
+
+        <li>
+            <a th:href="@{/admin/reviews}"
+               th:classappend="${activeTab == 'reviews'} ? 'active' : ''">
+                <span>Đánh giá</span>
+            </a>
+        </li>
+
+        <li>
+            <a th:href="@{/admin/settings}"
+               th:classappend="${activeTab == 'settings'} ? 'active' : ''">
+                <span>Cài đặt</span>
+            </a>
+        </li>
+
+        <li>
+            <a th:href="@{/admin/ai/rag}"
+               th:classappend="${activeTab == 'rag'} ? 'active' : ''">
+                <span>RAG</span>
+            </a>
+        </li>
+
+
+
+    </ul>
+
+    <!-- Tài khoản -->
+    <div class="sidebar-footer">
+
+        <div class="user-profile-box">
+            <div class="user-avatar">AD</div>
+
+            <div class="user-meta">
+                <strong sec:authentication="name">Admin</strong>
+                <small>Quản trị viên</small>
+            </div>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-logout">
+                Đăng xuất
+            </button>
+        </form>
+
+    </div>
+
+</aside>
+</html>

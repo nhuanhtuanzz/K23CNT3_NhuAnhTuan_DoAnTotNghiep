@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý người dùng | ElectroMart Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<div th:replace="~{admin/sidebar :: sidebar('users')}"></div>
+
+<main class="admin-main">
+
+    <!-- Tiêu đề -->
+    <header class="admin-topbar">
+        <div class="topbar-title">
+            <h1>Quản lý người dùng</h1>
+            <p>Danh sách tài khoản trong hệ thống ElectroMart</p>
+        </div>
+    </header>
+
+    <section class="admin-content">
+
+        <div class="content-card">
+
+            <!-- Thông tin danh sách -->
+            <div class="content-header">
+                <div>
+                    <h2>Danh sách người dùng</h2>
+                    <p style="font-size:13px;color:var(--text-muted);margin-top:5px;">
+                        Tổng số:
+                        <strong th:text="${page.totalElements}">0</strong>
+                        tài khoản
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bảng người dùng -->
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ và tên</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                        <th>Vai trò</th>
+                        <th>Xác thực email</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="user : ${page.content}">
+
+                        <td th:text="${user.id}">1</td>
+
+                        <td>
+                            <strong th:text="${user.fullName}">
+                                Nguyễn Văn A
+                            </strong>
+                        </td>
+
+                        <td th:text="${user.email}">
+                            email@example.com
+                        </td>
+
+                        <td th:text="${user.phone != null ? user.phone : 'Chưa cập nhật'}">
+                            0123456789
+                        </td>
+
+                        <td>
+                                    <span class="badge badge-primary"
+                                          th:text="${user.role != null ? user.role.tenRole : 'Chưa phân quyền'}">
+                                        CUSTOMER
+                                    </span>
+                        </td>
+
+                        <td>
+                                    <span th:if="${user.emailDaXacThuc}"
+                                          class="badge badge-success">
+                                        Đã xác thực
+                                    </span>
+
+                            <span th:unless="${user.emailDaXacThuc}"
+                                  class="badge badge-gray">
+                                        Chưa xác thực
+                                    </span>
+                        </td>
+
+                        <td>
+                                    <span th:if="${user.active}"
+                                          class="badge badge-success">
+                                        Hoạt động
+                                    </span>
+
+                            <span th:unless="${user.active}"
+                                  class="badge badge-danger">
+                                        Đã khóa
+                                    </span>
+                        </td>
+
+                        <td>
+                            <a th:href="@{/admin/users/{id}(id=${user.id})}"
+                               class="btn btn-secondary btn-sm">
+                                Chi tiết
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${page.content.isEmpty()}">
+                        <td colspan="8" style="text-align:center;padding:30px;">
+                            Chưa có người dùng nào trong hệ thống.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Phân trang -->
+            <div class="pagination" th:if="${page.totalPages > 1}">
+
+                <a th:if="${page.hasPrevious()}"
+                   th:href="@{/admin/users(page=${page.number - 1})}">
+                    Trang trước
+                </a>
+
+                <span>
+                        Trang
+                        <strong th:text="${page.number + 1}">1</strong>
+                        /
+                        <strong th:text="${page.totalPages}">1</strong>
+                    </span>
+
+                <a th:if="${page.hasNext()}"
+                   th:href="@{/admin/users(page=${page.number + 1})}">
+                    Trang sau
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký | ElectroMart</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body>
+<main class="login-container">
+    <div th:replace="~{fragments/auth-layout :: brandPanel}"></div>
+    <section class="login-card register-card">
+        <h1>Tạo tài khoản</h1>
+        <p class="subtitle">Đăng ký tài khoản khách hàng mới</p>
+
+        <div th:if="${error}" th:text="${error}" class="message error"></div>
+
+        <form th:action="@{/register}" th:object="${registerDto}" method="post">
+            <div class="form-group">
+                <label for="fullName">Họ và tên *</label>
+                <input
+                        id="fullName"
+                        type="text"
+                        th:field="*{fullName}"
+                        placeholder="Nguyễn Văn A"
+                        maxlength="100"
+                        th:classappend="${#fields.hasErrors('fullName')} ? 'input-error' : ''"
+                        required>
+                <div class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input
+                        id="email"
+                        type="email"
+                        th:field="*{email}"
+                        placeholder="vidu@example.com"
+                        maxlength="150"
+                        th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''"
+                        required>
+                <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Số điện thoại</label>
+                <input
+                        id="phone"
+                        type="tel"
+                        th:field="*{phone}"
+                        placeholder="0912345678"
+                        maxlength="20"
+                        th:classappend="${#fields.hasErrors('phone')} ? 'input-error' : ''">
+                <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Địa chỉ</label>
+                <input
+                        id="address"
+                        type="text"
+                        th:field="*{address}"
+                        placeholder="Số 1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội"
+                        maxlength="255"
+                        th:classappend="${#fields.hasErrors('address')} ? 'input-error' : ''">
+                <div class="field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật khẩu * (tối thiểu 8 ký tự)</label>
+                <input
+                        id="password"
+                        type="password"
+                        th:field="*{password}"
+                        placeholder="Nhập mật khẩu"
+                        minlength="8"
+                        th:classappend="${#fields.hasErrors('password')} ? 'input-error' : ''"
+                        required>
+                <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Xác nhận mật khẩu *</label>
+                <input
+                        id="confirmPassword"
+                        type="password"
+                        th:field="*{confirmPassword}"
+                        placeholder="Nhập lại mật khẩu"
+                        minlength="8"
+                        th:classappend="${#fields.hasErrors('confirmPassword')} ? 'input-error' : ''"
+                        required>
+                <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+            </div>
+
+            <button type="submit">Đăng ký tài khoản</button>
+        </form>
+
+        <div class="auth-links">
+            Đã có tài khoản?
+            <a th:href="@{/login}">Đăng nhập ngay</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

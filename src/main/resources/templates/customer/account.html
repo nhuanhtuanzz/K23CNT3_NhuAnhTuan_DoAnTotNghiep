@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tài khoản | ElectroMart</title>
+    <link rel="stylesheet" th:href="@{/css/storefront.css}">
+</head>
+
+<body class="storefront account-page">
+
+<div th:replace="~{fragments/store-layout :: header('')}"></div>
+
+<main class="store-container account-main">
+
+    <section class="account-page-heading">
+        <h1>TÀI KHOẢN CỦA TÔI</h1>
+        <p>
+            Xin chào,
+            <strong th:text="${customer.fullName}">Khách hàng</strong>!
+        </p>
+    </section>
+
+    <section class="account-profile-layout" id="personal-info">
+
+        <div class="account-profile-content">
+
+            <div class="account-content-heading">
+                <h2>Thông tin cá nhân</h2>
+            </div>
+
+            <div class="account-avatar-area">
+                <div class="account-avatar">
+                    <span>EM</span>
+                </div>
+
+                <div>
+                    <strong th:text="${customer.fullName}">Khách hàng</strong>
+                    <span>Thành viên ElectroMart</span>
+                </div>
+            </div>
+
+            <dl class="account-information-grid">
+
+                <div class="account-information-item">
+                    <dt>Họ và tên</dt>
+                    <dd th:text="${customer.fullName}">Khách hàng</dd>
+                </div>
+
+                <div class="account-information-item">
+                    <dt>Địa chỉ email</dt>
+                    <dd th:text="${customer.email}">email@example.com</dd>
+                </div>
+
+                <div class="account-information-item">
+                    <dt>Số điện thoại</dt>
+                    <dd th:text="${#strings.isEmpty(customer.phone) ? 'Chưa cập nhật' : customer.phone}">
+                        Chưa cập nhật
+                    </dd>
+                </div>
+
+                <div class="account-information-item">
+                    <dt>Địa chỉ</dt>
+                    <dd th:text="${#strings.isEmpty(customer.address) ? 'Chưa cập nhật' : customer.address}">
+                        Chưa cập nhật
+                    </dd>
+                </div>
+
+            </dl>
+
+        </div>
+
+        <div class="account-settings">
+
+            <div class="account-settings-heading">
+                <span>ACCOUNT SETTINGS</span>
+                <h2>Quản lý tài khoản</h2>
+            </div>
+
+            <div class="account-settings-grid">
+
+                <a class="account-setting-item" th:href="@{/customer/cart}">
+
+                    <div class="account-setting-info">
+                        <strong>Giỏ hàng của tôi</strong>
+                    </div>
+
+                    <span class="account-setting-arrow">→</span>
+                </a>
+
+                <a class="account-setting-item" th:href="@{/customer/orders}">
+
+                    <div class="account-setting-info">
+                        <strong>Đơn hàng của tôi</strong>
+                    </div>
+
+                    <span class="account-setting-arrow">→</span>
+                </a>
+
+                <a class="account-setting-item" th:href="@{/forgot-password}">
+
+                    <div class="account-setting-info">
+                        <strong>Đổi mật khẩu</strong>
+                    </div>
+
+                    <span class="account-setting-arrow">→</span>
+                </a>
+
+                <div class="account-setting-item logout-setting">
+
+                    <div class="account-setting-info">
+                        <strong>Đăng xuất</strong>
+                    </div>
+
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="account-logout-button">
+                            Đăng xuất
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+</main>
+
+<div th:replace="~{fragments/store-layout :: footer}"></div>
+
+</body>
+</html>

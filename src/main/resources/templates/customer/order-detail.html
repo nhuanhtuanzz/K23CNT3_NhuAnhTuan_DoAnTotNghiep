@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chi tiết đơn hàng | ElectroMart</title><link rel="stylesheet" th:href="@{/css/storefront.css}"></head>
+<body class="storefront">
+<div th:replace="~{fragments/store-layout :: header('')}"></div>
+<main class="store-container store-main cart-main">
+    <div class="store-breadcrumb"><a th:href="@{/}">Trang chủ</a>　/　<a th:href="@{/customer/orders}">Đơn hàng của tôi</a>　/　<span th:text="${'#' + order.id}">#1</span></div>
+    <div class="cart-alert cart-success" th:if="${success}" th:text="${success}"></div><div class="cart-alert cart-error" th:if="${error}" th:text="${error}"></div>
+    <section class="catalog-heading"><div><h1 th:text="${'Đơn hàng #' + order.id}">Đơn hàng</h1><p th:text="${'Đặt lúc ' + order.orderDate}">Ngày đặt</p></div><span class="order-status" th:classappend="${' status-' + #strings.toLowerCase(order.status)}" th:text="${order.statusLabel}">Trạng thái</span></section>
+    <div class="order-customer-layout">
+        <section class="cart-lines order-detail-lines"><h2>Sản phẩm</h2>
+            <article class="cart-line" th:each="item : ${order.items}">
+                <a class="cart-line-image" th:href="@{/products/{id}(id=${item.productId})}"><img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}" th:src="${item.imageUrl}" th:alt="${item.productName}"><span th:unless="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}">EM</span></a>
+                <div class="cart-line-info">
+                    <h2><a th:href="@{/products/{id}(id=${item.productId})}" th:text="${item.productName}">Sản phẩm</a></h2>
+                    <p class="cart-line-price" th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT') + ' ₫ × ' + item.quantity}">0 ₫</p>
+                    <a class="order-item-review-link" th:if="${order.status == 'COMPLETED'}" th:href="@{/products/{id}#reviews(id=${item.productId})}">★ Đánh giá sản phẩm</a>
+                </div>
+                <strong class="cart-line-subtotal" th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+            </article>
+            <div class="order-total-line"><span>Tổng cộng</span><strong th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong></div>
+        </section>
+        <aside class="cart-summary order-info-card"><p class="cart-eyebrow">GIAO HÀNG ĐẾN</p><strong th:text="${order.recipientName}">Người nhận</strong><p th:text="${order.recipientPhone}">Số điện thoại</p><p th:text="${order.shippingAddress}">Địa chỉ</p><div class="order-payment-info"><p class="cart-eyebrow">THANH TOÁN</p><strong th:text="${order.paymentMethod}">Thanh toán khi nhận hàng</strong><p th:text="${order.paymentStatusLabel}">Chờ thu khi giao hàng</p></div><p th:if="${order.note != null and !#strings.isEmpty(order.note)}"><strong>Ghi chú:</strong> <span th:text="${order.note}"></span></p>
+            <p class="cart-alert cart-error" th:if="${order.status == 'CANCELLED' and order.paymentWasSuccessful}">Đơn đã hủy nhưng VNPay báo đã thu tiền. Vui lòng liên hệ cửa hàng để xử lý hoàn tiền.</p>
+            <p class="cart-alert cart-warning-banner" th:if="${order.canRetryVnpayPayment}">Đơn hàng chưa hoàn tất thanh toán VNPay. Bạn có thể tiếp tục thanh toán ngay bên dưới.</p>
+            <form th:if="${order.canRetryVnpayPayment}" th:action="@{/customer/orders/{id}/retry-payment(id=${order.id})}" method="post"><button class="store-button checkout-submit" type="submit" style="width:100%;margin-bottom:8px;">Tiếp tục thanh toán qua VNPay</button></form>
+            <form th:if="${order.status == 'PENDING'}" th:action="@{/customer/orders/{id}/cancel(id=${order.id})}" method="post" onsubmit="return confirm('Bạn muốn hủy đơn hàng này?')"><button class="store-button store-button-light order-cancel-button" type="submit">Hủy đơn hàng</button></form>
+        </aside>
+    </div>
+    <a class="order-back-link" th:href="@{/customer/orders}">← Quay lại đơn hàng của tôi</a>
+</main>
+<div th:replace="~{fragments/store-layout :: footer}"></div>
+</body></html>

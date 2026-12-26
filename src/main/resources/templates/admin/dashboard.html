@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | ElectroMart Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<div th:replace="~{admin/sidebar :: sidebar('dashboard')}"></div>
+
+<main class="admin-main">
+
+    <header class="admin-topbar">
+        <div class="topbar-title">
+            <h1>Tổng quan hệ thống</h1>
+            <p>Thông tin hoạt động của cửa hàng ElectroMart</p>
+        </div>
+    </header>
+
+    <section class="admin-content">
+
+        <!-- Thống kê -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <p>Tổng sản phẩm</p>
+                    <h3 th:text="${totalProducts}">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <p>Tổng người dùng</p>
+                    <h3 th:text="${totalUsers}">0</h3>
+                </div>
+            </div>
+
+            <a class="stat-card" th:href="@{/admin/orders}">
+                <div class="stat-info">
+                    <p>Tổng đơn hàng</p>
+                    <h3 th:text="${totalOrders}">0</h3>
+                    <small th:text="${pendingOrders} + ' đơn đang chờ xác nhận'"></small>
+                </div>
+            </a>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <p>Doanh thu đã thu</p>
+                    <h3 th:text="${#numbers.formatDecimal(collectedRevenue, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</h3>
+                    <small>Tính từ các khoản thanh toán thành công</small>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Quản lý nhanh -->
+        <div class="content-card">
+
+            <div class="content-header">
+                <h2>Quản lý hệ thống</h2>
+            </div>
+
+            <div style="padding:24px;">
+                <p style="color:var(--text-muted);margin-bottom:20px;">
+                    Truy cập nhanh các chức năng quản trị của ElectroMart.
+                </p>
+
+                <div class="stats-grid" style="margin-bottom:0;">
+
+                    <a th:href="@{/admin/orders}"
+                       class="stat-card"
+                       style="display:block;text-decoration:none;color:inherit;">
+                        <div class="stat-info">
+                            <h3 style="font-size:17px;">Quản lý đơn hàng</h3>
+                            <p style="margin-top:8px;">Tìm đơn, xác nhận và theo dõi giao hàng.</p>
+                        </div>
+                    </a>
+
+                    <a th:href="@{/admin/reviews}"
+                       class="stat-card"
+                       style="display:block;text-decoration:none;color:inherit;">
+                        <div class="stat-info">
+                            <h3 style="font-size:17px;">Quản lý đánh giá</h3>
+                            <p style="margin-top:8px;">
+                                Xem <span th:text="${totalReviews}">0</span> đánh giá, phản hồi và kiểm duyệt hiển thị.
+                            </p>
+                        </div>
+                    </a>
+
+                    <a th:href="@{/admin/products}"
+                       class="stat-card"
+                       style="display:block;text-decoration:none;color:inherit;">
+                        <div class="stat-info">
+                            <h3 style="font-size:17px;">Quản lý sản phẩm</h3>
+                            <p style="margin-top:8px;">
+                                Xem, thêm và cập nhật sản phẩm.
+                            </p>
+                        </div>
+                    </a>
+
+                    <a th:href="@{/admin/users}"
+                       class="stat-card"
+                       style="display:block;text-decoration:none;color:inherit;">
+                        <div class="stat-info">
+                            <h3 style="font-size:17px;">Quản lý người dùng</h3>
+                            <p style="margin-top:8px;">
+                                Theo dõi tài khoản và trạng thái người dùng.
+                            </p>
+                        </div>
+                    </a>
+
+                    <a th:href="@{/home}"
+                       class="stat-card"
+                       style="display:block;text-decoration:none;color:inherit;">
+                        <div class="stat-info">
+                            <h3 style="font-size:17px;">Trang cửa hàng</h3>
+                            <p style="margin-top:8px;">
+                                Truy cập giao diện dành cho khách hàng.
+                            </p>
+                        </div>
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+</main>
+
+</body>
+</html>

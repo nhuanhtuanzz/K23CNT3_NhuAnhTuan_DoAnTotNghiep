@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đơn hàng của tôi | ElectroMart</title><link rel="stylesheet" th:href="@{/css/storefront.css}"></head>
+<body class="storefront">
+<div th:replace="~{fragments/store-layout :: header('')}"></div>
+<main class="store-container store-main cart-main">
+    <div class="store-breadcrumb"><a th:href="@{/}">Trang chủ</a>　/　<a th:href="@{/customer/account}">Tài khoản</a>　/　Đơn hàng</div>
+    <section class="catalog-heading"><div><h1>Đơn hàng của tôi</h1><p>Theo dõi tiến trình các đơn bạn đã đặt.</p></div></section>
+    <div class="cart-alert cart-error" th:if="${error}" th:text="${error}"></div>
+    <div class="cart-alert cart-success" th:if="${success}" th:text="${success}"></div>
+    <div class="order-list" th:if="${!#lists.isEmpty(orders)}">
+        <article class="customer-order-card" th:each="order : ${orders}">
+            <div class="customer-order-head"><div><span class="cart-eyebrow" th:text="${'ĐƠN HÀNG #' + order.id}">ĐƠN HÀNG #1</span><p th:text="${order.orderDate}">Ngày đặt</p></div><span class="order-status" th:classappend="${' status-' + #strings.toLowerCase(order.status)}" th:text="${order.statusLabel}">Trạng thái</span></div>
+            <div class="customer-order-bottom">
+                <div>
+                    <strong th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                    <small class="payment-subline" th:text="${order.paymentMethod + ' · ' + order.paymentStatusLabel}">Thanh toán khi nhận hàng · Chờ thu</small>
+                </div>
+                <div class="customer-order-actions">
+                    <form th:if="${order.canRetryVnpayPayment}" th:action="@{/customer/orders/{id}/retry-payment(id=${order.id})}" method="post">
+                        <button class="store-button" type="submit">Tiếp tục thanh toán</button>
+                    </form>
+                    <a class="store-button" th:if="${order.status == 'COMPLETED'}" th:href="@{/customer/orders/{id}(id=${order.id})}">★ Đánh giá sản phẩm</a>
+                    <a class="store-button store-button-light" th:href="@{/customer/orders/{id}(id=${order.id})}">Xem chi tiết</a>
+                </div>
+            </div>
+        </article>
+    </div>
+    <div class="cart-empty" th:if="${#lists.isEmpty(orders)}"><p class="cart-eyebrow">CHƯA CÓ ĐƠN HÀNG</p><h2>Đơn hàng của bạn sẽ hiện ở đây</h2><p>Chọn sản phẩm để bắt đầu mua sắm.</p><a class="store-button" th:href="@{/products}">Khám phá sản phẩm</a></div>
+</main>
+<div th:replace="~{fragments/store-layout :: footer}"></div>
+</body></html>

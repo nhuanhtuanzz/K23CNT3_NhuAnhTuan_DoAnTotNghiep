@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172033">
+    <title>ElectroMart | Công nghệ hợp với bạn</title>
+    <link rel="stylesheet" th:href="@{/css/storefront.css}">
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+</head>
+<body class="storefront home-page">
+<div th:replace="~{fragments/store-layout :: header('')}"></div>
+
+<main>
+    <section class="home-hero-wrap">
+        <div class="store-container home-hero">
+            <div class="hero-copy">
+                <p class="eyebrow">THẾ GIỚI CÔNG NGHỆ, THEO CÁCH CỦA BẠN</p>
+                <h1>Chọn đúng thiết bị.<br><span>Dùng vui mỗi ngày.</span></h1>
+                <p class="hero-description">Tìm điện thoại, laptop và phụ kiện phù hợp với công việc, học tập và những điều bạn yêu thích.</p>
+                <div class="hero-actions">
+                    <a th:href="@{/products}" class="store-button hero-primary">Khám phá sản phẩm</a>
+                    <a th:href="@{/chat}" class="hero-text-link">Nhờ AI tư vấn <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="hero-note"><span class="hero-note-rule"></span> Giá và tình trạng hàng được cập nhật từ danh mục ElectroMart</div>
+            </div>
+
+            <div class="hero-showcase" data-product-carousel aria-label="Sản phẩm nổi bật">
+                <div class="showcase-orbit showcase-orbit-one"></div>
+                <div class="showcase-orbit showcase-orbit-two"></div>
+                <div class="showcase-label">ĐƯỢC QUAN TÂM</div>
+                <div class="showcase-slide" th:each="product, iter : ${featuredProducts}"
+                     th:classappend="${iter.index == 0} ? ' is-active' : ''"
+                     th:attr="aria-hidden=${iter.index != 0}">
+                    <a class="showcase-product" th:href="@{/products/{id}(id=${product.id})}"
+                       th:aria-label="${'Xem ' + product.tenSanPham}">
+                        <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}" th:src="${product.imageUrl}" th:alt="${product.tenSanPham}">
+                        <div class="showcase-no-image" th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}">SẢN PHẨM<br>NỔI BẬT</div>
+                    </a>
+                    <a class="showcase-caption" th:href="@{/products/{id}(id=${product.id})}">
+                        <span th:text="${product.thuongHieu != null ? product.thuongHieu : 'ElectroMart'}">ElectroMart</span>
+                        <strong th:text="${product.tenSanPham}">Sản phẩm nổi bật</strong>
+                        <b th:text="${#numbers.formatDecimal(product.gia, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</b>
+                    </a>
+                </div>
+                <div class="showcase-product showcase-empty" th:if="${#lists.isEmpty(featuredProducts)}"><span>Khám phá<br>sản phẩm mới</span></div>
+                <div class="showcase-controls" th:if="${#lists.size(featuredProducts) > 1}">
+                    <div class="showcase-index"><span data-carousel-current>01</span><span>/</span><span th:text="${#numbers.formatInteger(#lists.size(featuredProducts), 2)}">08</span></div>
+                    <button class="showcase-arrow" type="button" data-carousel-prev aria-label="Sản phẩm trước">‹</button>
+                    <div class="showcase-dots" aria-label="Chọn sản phẩm">
+                        <button class="showcase-dot" th:each="product, iter : ${featuredProducts}" type="button"
+                                th:classappend="${iter.index == 0} ? ' is-active' : ''"
+                                th:attr="data-carousel-dot=${iter.index},aria-label=${'Hiển thị sản phẩm ' + (iter.index + 1)},aria-pressed=${iter.index == 0}"></button>
+                    </div>
+                    <button class="showcase-arrow" type="button" data-carousel-next aria-label="Sản phẩm tiếp theo">›</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="store-container">
+        <section class="home-promises" aria-label="Điểm nổi bật">
+            <div><span class="promise-number">01</span><div><strong>Tìm đúng nhu cầu</strong><p>Lọc theo danh mục, thương hiệu và khoảng giá.</p></div></div>
+            <div><span class="promise-number">02</span><div><strong>Thông tin rõ ràng</strong><p>Xem mô tả, giá bán và tình trạng sản phẩm.</p></div></div>
+            <div><span class="promise-number">03</span><div><strong>Có AI đồng hành</strong><p>Nhận gợi ý khi bạn chưa biết chọn gì.</p></div></div>
+        </section>
+
+        <section class="home-budget-section" aria-labelledby="budget-heading">
+            <div class="home-section-heading">
+                <div><p class="eyebrow">BẮT ĐẦU TỪ NGÂN SÁCH</p><h2 id="budget-heading">Tìm nhanh theo mức giá</h2></div>
+                <p class="budget-intro">Chọn khoảng chi phù hợp, rồi xem những sản phẩm đang có trong cửa hàng.</p>
+            </div>
+            <div class="home-budget-grid">
+                <a class="home-budget-card" th:href="@{/products(maxPrice=5000000)}">
+                    <span class="budget-card-label">LỰA CHỌN DỄ TIẾP CẬN</span><strong>Dưới 5 triệu</strong><span class="budget-card-link">Xem sản phẩm <span aria-hidden="true">→</span></span>
+                </a>
+                <a class="home-budget-card budget-card-featured" th:href="@{/products(minPrice=5000000,maxPrice=10000000)}">
+                    <span class="budget-card-label">CÂN BẰNG NHU CẦU</span><strong>5 – 10 triệu</strong><span class="budget-card-link">Xem sản phẩm <span aria-hidden="true">→</span></span>
+                </a>
+                <a class="home-budget-card" th:href="@{/products(minPrice=10000000)}">
+                    <span class="budget-card-label">NHIỀU LỰA CHỌN CAO CẤP</span><strong>Từ 10 triệu</strong><span class="budget-card-link">Xem sản phẩm <span aria-hidden="true">→</span></span>
+                </a>
+            </div>
+        </section>
+
+        <section class="home-section home-featured">
+            <div class="home-section-heading">
+                <div><p class="eyebrow">GỢI Ý DÀNH CHO BẠN</p><h2>Sản phẩm nổi bật</h2></div>
+                <a class="section-link" th:href="@{/products}">Khám phá cửa hàng <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="product-grid-store home-product-grid">
+                <article class="product-card" th:each="product : ${featuredProducts}">
+                    <a th:href="@{/products/{id}(id=${product.id})}" class="product-card-image">
+                        <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}" th:src="${product.imageUrl}" th:alt="${product.tenSanPham}" loading="lazy">
+                        <span class="product-placeholder" th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}">Ảnh đang cập nhật</span>
+                    </a>
+                    <div class="product-card-info">
+                        <p class="product-brand" th:text="${product.thuongHieu != null ? product.thuongHieu : 'ElectroMart'}">Thương hiệu</p>
+                        <a th:href="@{/products/{id}(id=${product.id})}"><h3 class="product-card-name" th:text="${product.tenSanPham}">Tên sản phẩm</h3></a>
+                        <p class="product-price" th:text="${#numbers.formatDecimal(product.gia, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</p>
+                        <p class="product-stock" th:if="${product.soLuongKho != null and product.soLuongKho > 0}" th:text="${'Còn hàng · ' + product.soLuongKho + ' sản phẩm'}"></p>
+                        <p class="product-stock out-of-stock" th:unless="${product.soLuongKho != null and product.soLuongKho > 0}">Tạm hết hàng</p>
+                        <a th:href="@{/products/{id}(id=${product.id})}" class="store-button store-button-light">Xem chi tiết</a>
+                    </div>
+                </article>
+                <div class="home-empty" th:if="${#lists.isEmpty(featuredProducts)}">Sản phẩm nổi bật sẽ được cập nhật tại đây.</div>
+            </div>
+        </section>
+
+        <section class="home-ai-panel">
+            <div class="ai-panel-index">E / AI</div>
+            <div class="ai-panel-copy"><p class="eyebrow">CHƯA BIẾT CHỌN GÌ?</p><h2>Bắt đầu bằng nhu cầu của bạn.</h2><p>Nói với trợ lý ElectroMart bạn cần thiết bị cho việc gì và ngân sách dự kiến. AI sẽ giúp bạn tìm sản phẩm phù hợp trong cửa hàng.</p></div>
+            <a th:href="@{/chat}" class="store-button ai-panel-button">Trò chuyện với AI <span aria-hidden="true">→</span></a>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/store-layout :: footer}"></div>
+<script th:src="@{/js/home-carousel.js}" defer></script>
+</body>
+</html>

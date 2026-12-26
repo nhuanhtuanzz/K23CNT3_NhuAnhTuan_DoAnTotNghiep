@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${product.tenSanPham} + ' | ElectroMart'">Chi tiết sản phẩm | ElectroMart</title>
+    <link rel="stylesheet" th:href="@{/css/storefront.css}">
+</head>
+<body class="storefront">
+<div th:replace="~{fragments/store-layout :: header('')}"></div>
+
+<main class="store-container store-main">
+    <div class="store-breadcrumb"><a th:href="@{/}">Trang chủ</a>　/　<a th:href="@{/products}">Sản phẩm</a>　/　<span th:text="${product.tenSanPham}">Chi tiết</span></div>
+    <section class="detail-layout">
+        <div class="detail-image-panel">
+            <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}" th:src="${product.imageUrl}" th:alt="${product.tenSanPham}">
+            <span class="product-placeholder" th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}">▧</span>
+        </div>
+        <div class="detail-panel">
+            <p class="detail-brand" th:text="${product.thuongHieu != null ? product.thuongHieu : 'ElectroMart'}">Thương hiệu</p>
+            <h1 class="detail-title" th:text="${product.tenSanPham}">Tên sản phẩm</h1>
+            <a class="detail-rating-link" href="#reviews">
+                <span class="rating-stars-inline" aria-hidden="true">★</span>
+                <strong th:if="${ratingSummary.totalReviews > 0}" th:text="${ratingSummary.formattedAverage()}">4.8</strong>
+                <span th:if="${ratingSummary.totalReviews > 0}" th:text="${'(' + ratingSummary.totalReviews + ' đánh giá)'}">(0 đánh giá)</span>
+                <span th:if="${ratingSummary.totalReviews == 0}">Chưa có đánh giá · Viết đánh giá đầu tiên</span>
+            </a>
+            <p class="detail-price" th:text="${#numbers.formatDecimal(product.gia, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</p>
+            <p class="detail-stock" th:if="${product.soLuongKho != null and product.soLuongKho > 0}" th:text="${'Còn hàng · ' + product.soLuongKho + ' sản phẩm sẵn sàng'}">Còn hàng</p>
+            <p class="detail-stock out-of-stock" th:unless="${product.soLuongKho != null and product.soLuongKho > 0}">Tạm hết hàng</p>
+            <dl class="detail-meta">
+                <dt>Thương hiệu</dt><dd th:text="${product.thuongHieu != null ? product.thuongHieu : 'Đang cập nhật'}">—</dd>
+                <dt>Danh mục</dt><dd th:text="${product.danhMuc != null ? product.danhMuc.tenDanhMuc : 'Đang cập nhật'}">—</dd>
+                <dt>Tình trạng</dt><dd th:text="${product.soLuongKho != null and product.soLuongKho > 0 ? 'Đang kinh doanh' : 'Tạm hết hàng'}">—</dd>
+            </dl>
+            <div class="detail-divider"></div>
+            <h2 class="filter-label">Thông tin sản phẩm</h2>
+            <p class="detail-description" th:text="${product.moTa != null and !#strings.isEmpty(product.moTa) ? product.moTa : 'Thông tin mô tả sản phẩm đang được cập nhật.'}">Mô tả sản phẩm</p>
+            <div class="detail-divider"></div>
+            <div class="detail-actions">
+                <form sec:authorize="hasRole('CUSTOMER')"
+                      th:action="@{/customer/cart/add/{productId}(productId=${product.id})}"
+                      method="post">
+
+                    <button class="store-button"
+                            type="submit"
+                            th:disabled="${product.soLuongKho == null or product.soLuongKho < 1}">
+                        Thêm vào giỏ
+                    </button>
+                </form>
+                <a sec:authorize="isAnonymous()" th:if="${product.soLuongKho != null and product.soLuongKho > 0}" class="store-button" th:href="@{/login}">Đăng nhập để mua</a>
+                <span sec:authorize="isAnonymous()" th:if="${product.soLuongKho == null or product.soLuongKho < 1}" class="store-button store-button-light">Tạm hết hàng</span>
+                <a class="store-button store-button-light" href="#reviews">★ Viết đánh giá</a>
+                <a class="store-button store-button-light" th:href="@{/chat}">Hỏi AI tư vấn</a>
+                <a class="store-button store-button-light" th:href="@{/products}">Tiếp tục xem hàng</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="reviews" class="reviews-section" aria-labelledby="reviews-heading">
+        <div class="reviews-header">
+            <div>
+                <p class="cart-eyebrow">NHẬN XÉT KHÁCH HÀNG</p>
+                <h2 id="reviews-heading">Đánh giá sản phẩm</h2>
+            </div>
+            <span class="reviews-total-pill" th:text="${ratingSummary.totalReviews + ' đánh giá'}">0 đánh giá</span>
+        </div>
+
+        <div class="cart-alert cart-success" th:if="${reviewSuccess}" th:text="${reviewSuccess}"></div>
+        <div class="cart-alert cart-error" th:if="${reviewError}" th:text="${reviewError}"></div>
+
+        <div class="reviews-layout">
+            <div class="reviews-sidebar">
+                <div class="rating-overview-card">
+                    <div class="rating-score-box">
+                        <strong th:text="${ratingSummary.totalReviews > 0 ? ratingSummary.formattedAverage() : '0.0'}">0.0</strong>
+                        <span>/ 5 sao</span>
+                        <div class="rating-stars-display" aria-hidden="true">
+                            <span th:each="s : ${#numbers.sequence(1, 5)}"
+                                  th:classappend="${ratingSummary.averageRating >= s - 0.25} ? ' is-filled' : ''">★</span>
+                        </div>
+                        <small th:text="${ratingSummary.totalReviews + ' lượt đánh giá'}">0 lượt đánh giá</small>
+                    </div>
+                    <div class="rating-bars">
+                        <div class="rating-bar-row" th:each="star : ${#numbers.sequence(5, 1, -1)}">
+                            <span class="rating-bar-label" th:text="${star + ' ★'}">5 ★</span>
+                            <div class="rating-bar-track">
+                                <div class="rating-bar-fill" th:style="${'width:' + ratingSummary.starPercentages.get(star) + '%'}"></div>
+                            </div>
+                            <span class="rating-bar-count" th:text="${ratingSummary.starCounts.get(star)}">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-form-card" sec:authorize="hasRole('CUSTOMER')">
+                    <p class="cart-eyebrow" th:text="${customerReview != null ? 'CẬP NHẬT ĐÁNH GIÁ CỦA BẠN' : 'GỬI ĐÁNH GIÁ CỦA BẠN'}">GỬI ĐÁNH GIÁ</p>
+                    <p class="review-verified-hint" th:if="${hasVerifiedPurchase}">✓ Bạn đã mua sản phẩm này. Đánh giá sẽ hiển thị nhãn <strong>Đã mua hàng</strong>.</p>
+                    <form th:action="@{/products/{id}/reviews(id=${product.id})}" method="post" class="review-form">
+                        <div class="review-field">
+                            <span class="filter-label">Chất lượng sản phẩm</span>
+                            <div class="star-picker" role="radiogroup" aria-label="Chọn số sao">
+                                <th:block th:each="star : ${#numbers.sequence(5, 1, -1)}">
+                                    <input type="radio" th:id="${'star-' + star}" name="rating" th:value="${star}"
+                                           th:checked="${customerReview != null ? customerReview.rating == star : star == 5}" required>
+                                    <label th:for="${'star-' + star}" th:title="${star + ' sao'}">★</label>
+                                </th:block>
+                            </div>
+                        </div>
+                        <div class="review-field">
+                            <label class="filter-label" for="review-comment">Nhận xét chi tiết <span>(tối đa 1000 ký tự)</span></label>
+                            <textarea id="review-comment" name="comment" class="review-textarea" rows="4" maxlength="1000"
+                                      placeholder="Chia sẻ trải nghiệm thực tế về sản phẩm: thiết kế, hiệu năng, pin, đóng gói..."
+                                      th:text="${customerReview != null ? customerReview.comment : ''}"></textarea>
+                        </div>
+                        <button type="submit" class="store-button review-submit-btn"
+                                th:text="${customerReview != null ? 'Cập nhật đánh giá' : 'Gửi đánh giá'}">Gửi đánh giá</button>
+                    </form>
+                    <form th:if="${customerReview != null}"
+                          th:action="@{/products/{productId}/reviews/{reviewId}/delete(productId=${product.id},reviewId=${customerReview.id})}"
+                          method="post"
+                          onsubmit="return confirm('Bạn muốn xóa đánh giá của mình?')">
+                        <button type="submit" class="review-delete-link">Xóa đánh giá của tôi</button>
+                    </form>
+                </div>
+
+                <div class="review-form-card review-login-prompt" sec:authorize="isAnonymous()">
+                    <p class="cart-eyebrow">VIẾT ĐÁNH GIÁ</p>
+                    <p>Đăng nhập tài khoản khách hàng để chia sẻ đánh giá của bạn về sản phẩm này.</p>
+                    <a class="store-button" th:href="@{/login}">Đăng nhập để đánh giá</a>
+                </div>
+
+                <div class="review-form-card review-login-prompt" sec:authorize="hasRole('ADMIN')">
+                    <p class="cart-eyebrow">TÀI KHOẢN QUẢN TRỊ</p>
+                    <p>Bạn đang đăng nhập bằng tài khoản Quản trị viên. Hãy đăng nhập bằng tài khoản Khách hàng để viết đánh giá, hoặc vào trang quản lý đánh giá.</p>
+                    <a class="store-button store-button-light" th:href="@{/admin/reviews}">Mở trang quản lý đánh giá</a>
+                </div>
+            </div>
+
+            <div class="reviews-list-wrap">
+                <div class="review-empty" th:if="${#lists.isEmpty(reviews)}">
+                    <h3>Chưa có đánh giá nào</h3>
+                    <p>Hãy là người đầu tiên chia sẻ cảm nhận về sản phẩm này.</p>
+                </div>
+
+                <div class="review-list" th:unless="${#lists.isEmpty(reviews)}">
+                    <article class="review-card" th:each="review : ${reviews}">
+                        <div class="review-card-top">
+                            <div class="review-author">
+                                <div class="review-avatar" th:text="${review.customerInitials}">KH</div>
+                                <div>
+                                    <div class="review-author-line">
+                                        <strong th:text="${review.customerName}">Khách hàng</strong>
+                                        <span class="review-verified-badge" th:if="${review.verifiedPurchase}">✓ Đã mua hàng</span>
+                                    </div>
+                                    <small class="review-date">
+                                        <span th:text="${review.createdAt}">01/01/2026</span>
+                                        <span th:if="${review.edited}"> · Đã chỉnh sửa</span>
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="review-stars" th:aria-label="${review.rating + ' trên 5 sao'}">
+                                <span th:each="s : ${#numbers.sequence(1, 5)}"
+                                      th:classappend="${s <= review.rating} ? ' is-filled' : ''">★</span>
+                            </div>
+                        </div>
+                        <p class="review-comment" th:if="${review.comment != null and !#strings.isEmpty(review.comment)}" th:text="${review.comment}">Nội dung đánh giá</p>
+                        <p class="review-comment is-muted" th:unless="${review.comment != null and !#strings.isEmpty(review.comment)}">Khách hàng đánh giá bằng sao, không để lại nhận xét chi tiết.</p>
+                        <div class="review-admin-reply" th:if="${review.adminReply != null and !#strings.isEmpty(review.adminReply)}">
+                            <div class="review-reply-head">
+                                <strong>Phản hồi từ ElectroMart</strong>
+                                <small th:if="${review.repliedAt != null}" th:text="${review.repliedAt}">01/01/2026</small>
+                            </div>
+                            <p th:text="${review.adminReply}">Cảm ơn bạn đã ủng hộ ElectroMart!</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="related-section" th:if="${!#lists.isEmpty(relatedProducts)}">
+        <h2>Sản phẩm cùng danh mục</h2>
+        <div class="related-grid">
+            <article class="product-card" th:each="item : ${relatedProducts}">
+                <a th:href="@{/products/{id}(id=${item.id})}" class="product-card-image"><img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}" th:src="${item.imageUrl}" th:alt="${item.tenSanPham}" loading="lazy"><span class="product-placeholder" th:unless="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}">▧</span></a>
+                <div class="product-card-info"><p class="product-brand" th:text="${item.thuongHieu != null ? item.thuongHieu : 'ElectroMart'}">Hãng</p><a th:href="@{/products/{id}(id=${item.id})}"><h3 class="product-card-name" th:text="${item.tenSanPham}">Sản phẩm</h3></a><p class="product-price" th:text="${#numbers.formatDecimal(item.gia, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</p><a class="store-button store-button-light" th:href="@{/products/{id}(id=${item.id})}">Xem chi tiết</a></div>
+            </article>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/store-layout :: footer}"></div>
+</body>
+</html>

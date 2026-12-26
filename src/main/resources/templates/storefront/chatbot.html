@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tư vấn sản phẩm | ElectroMart</title>
+    <link rel="stylesheet" th:href="@{/css/storefront.css}">
+    <link rel="stylesheet" th:href="@{/css/chat.css}">
+</head>
+<body class="storefront chat-page">
+<div th:replace="~{fragments/store-layout :: header('')}"></div>
+
+<main class="store-container chat-main">
+    <div class="store-breadcrumb"><a th:href="@{/}">Trang chủ</a>　/　Tư vấn sản phẩm</div>
+
+    <section class="chat-page-heading">
+        <p class="chat-eyebrow">ELECTROMART AI</p>
+        <h1>Tư vấn sản phẩm</h1>
+        <p>Tìm thiết bị phù hợp với nhu cầu và ngân sách của bạn.</p>
+    </section>
+
+    <section class="chat-workspace" aria-label="Trò chuyện với ElectroMart AI">
+
+        <aside class="chat-guide">
+            <h2>Bạn cần tìm gì?</h2>
+            <p>Chọn một gợi ý để bắt đầu.</p>
+
+            <div class="suggestion-list">
+                <button type="button" class="chat-suggestion"
+                        data-prompt="Mình cần một chiếc điện thoại phù hợp với nhu cầu hằng ngày.">
+                    <span>Gợi ý mẫu điện thoại</span>
+                    <span>→</span>
+                </button>
+
+                <button type="button" class="chat-suggestion"
+                        data-prompt="Tư vấn giúp mình các loại laptop phù hợp để học tập và làm việc.">
+                    <span>Laptop học tập, làm việc</span>
+                    <span>→</span>
+                </button>
+
+                <button type="button" class="chat-suggestion"
+                        data-prompt="Mình có ngân sách 15 triệu, gợi ý giúp vài sản phẩm điện thoại phù hợp.">
+                    <span>Tìm theo ngân sách</span>
+                    <span>→</span>
+                </button>
+
+                <button type="button" class="chat-suggestion"
+                        data-prompt="Mình muốn so sánh các sản phẩm iphone đang có tại ElectroMart.">
+                    <span>So sánh sản phẩm iPhone</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="chat-panel">
+
+            <header class="chat-panel-header">
+                <div class="assistant-mark">EM</div>
+
+                <div class="assistant-heading">
+                    <strong>ElectroMart AI</strong>
+                    <span>Trợ lý tư vấn sản phẩm</span>
+                </div>
+
+                <button class="chat-reset" type="button" id="resetChat">
+                    Cuộc trò chuyện mới
+                </button>
+            </header>
+
+            <div class="chat-transcript" id="chatMessages"
+                 role="log" aria-live="polite"
+                 aria-relevant="additions text">
+
+                <div class="chat-message assistant">
+                    <div class="message-label">ELECTROMART AI</div>
+                    <div class="message-bubble">
+                        Chào bạn! Mình có thể giúp bạn tìm sản phẩm
+                        theo nhu cầu, thương hiệu hoặc ngân sách.
+                        Bạn đang muốn chọn thiết bị nào?
+                    </div>
+                </div>
+
+            </div>
+
+            <form class="chat-composer" id="chatForm">
+                <label class="sr-only" for="messageInput">
+                    Câu hỏi của bạn
+                </label>
+
+                <textarea id="messageInput" rows="1" maxlength="1500"
+                          placeholder="Nhập câu hỏi của bạn..."
+                          required></textarea>
+
+                <button type="submit" id="sendButton">
+                    Gửi
+                </button>
+
+                <div class="composer-hint">
+                    Enter để gửi · Shift + Enter để xuống dòng
+                </div>
+            </form>
+
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/store-layout :: footer}"></div>
+
+<script>
+    const chatForm = document.getElementById("chatForm");
+    const messageInput = document.getElementById("messageInput");
+    const chatMessages = document.getElementById("chatMessages");
+    const sendButton = document.getElementById("sendButton");
+    const resetButton = document.getElementById("resetChat");
+
+    function addMessage(content, role, loading = false) {
+        const message = document.createElement("div");
+        message.className = "chat-message " + role + (loading ? " is-loading" : "");
+        const label = document.createElement("div");
+        label.className = "message-label";
+        label.textContent = role === "user" ? "BẠN" : "ELECTROMART AI";
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble";
+        bubble.textContent = content;
+        message.append(label, bubble);
+        chatMessages.appendChild(message);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        return bubble;
+    }
+
+    function addProductSuggestions(messageElement, products) {
+        if (!Array.isArray(products) || products.length === 0) return;
+        const list = document.createElement("div");
+        list.className = "chat-product-list";
+        products.forEach(product => {
+            const card = document.createElement("article");
+            card.className = "chat-product-card";
+            const imageWrap = document.createElement("a");
+            imageWrap.className = "chat-product-image";
+            imageWrap.href = "/products/" + encodeURIComponent(product.id);
+            if (product.imageUrl && /^(https?:\/\/|\/)/i.test(product.imageUrl)) {
+                const image = document.createElement("img");
+                image.src = product.imageUrl;
+                image.alt = product.name || "Sản phẩm ElectroMart";
+                image.loading = "lazy";
+                imageWrap.appendChild(image);
+            } else {
+                imageWrap.textContent = "ElectroMart";
+            }
+            const info = document.createElement("div");
+            info.className = "chat-product-info";
+            const brand = document.createElement("span");
+            brand.textContent = product.brand || "ElectroMart";
+            const name = document.createElement("strong");
+            name.textContent = product.name || "Sản phẩm";
+            const price = document.createElement("b");
+            price.textContent = new Intl.NumberFormat("vi-VN").format(Number(product.price || 0)) + " ₫";
+            const stock = document.createElement("small");
+            stock.textContent = Number(product.stock || 0) > 0 ? "Còn hàng" : "Tạm hết hàng";
+            const detail = document.createElement("a");
+            detail.href = imageWrap.href;
+            detail.textContent = "Xem chi tiết";
+            info.append(brand, name, price, stock, detail);
+            card.append(imageWrap, info);
+            list.appendChild(card);
+        });
+        messageElement.appendChild(list);
+    }
+
+    async function sendMessage(rawMessage) {
+        const message = rawMessage.trim();
+        if (!message || sendButton.disabled) return;
+
+        addMessage(message, "user");
+        messageInput.value = "";
+        messageInput.style.height = "auto";
+        sendButton.disabled = true;
+        messageInput.disabled = true;
+        const loadingBubble = addMessage("Đang tìm thông tin phù hợp...", "assistant", true);
+
+        try {
+            const response = await fetch("/api/chatbot", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.message || "Hiện chưa thể kết nối với trợ lý. Vui lòng thử lại sau.");
+            loadingBubble.textContent = data.answer || "Mình chưa nhận được câu trả lời. Bạn thử gửi lại câu hỏi nhé.";
+            addProductSuggestions(loadingBubble.parentElement, data.products);
+        } catch (error) {
+            loadingBubble.textContent = error.message || "Đã xảy ra lỗi. Vui lòng thử lại sau.";
+            loadingBubble.parentElement.classList.add("message-error");
+        } finally {
+            loadingBubble.parentElement.classList.remove("is-loading");
+            sendButton.disabled = false;
+            messageInput.disabled = false;
+            messageInput.focus();
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    }
+
+    chatForm.addEventListener("submit", event => {
+        event.preventDefault();
+        sendMessage(messageInput.value);
+    });
+
+    messageInput.addEventListener("keydown", event => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            chatForm.requestSubmit();
+        }
+    });
+
+    messageInput.addEventListener("input", () => {
+        messageInput.style.height = "auto";
+        messageInput.style.height = Math.min(messageInput.scrollHeight, 150) + "px";
+    });
+
+    document.querySelectorAll(".chat-suggestion").forEach(button => {
+        button.addEventListener("click", () => {
+            messageInput.value = button.dataset.prompt || "";
+            messageInput.focus();
+            messageInput.dispatchEvent(new Event("input"));
+        });
+    });
+
+    resetButton.addEventListener("click", async () => {
+        if (sendButton.disabled) return;
+        resetButton.disabled = true;
+        try {
+            const response = await fetch("/api/chatbot", { method: "DELETE" });
+            if (!response.ok) throw new Error("Không thể bắt đầu cuộc trò chuyện mới.");
+            chatMessages.innerHTML = "";
+            addMessage("Chào bạn! Mình có thể giúp tìm sản phẩm theo nhu cầu, danh mục, thương hiệu hoặc ngân sách. Bạn đang muốn chọn thiết bị nào?", "assistant");
+            messageInput.value = "";
+            messageInput.focus();
+        } catch (error) {
+            addMessage(error.message, "assistant");
+        } finally {
+            resetButton.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

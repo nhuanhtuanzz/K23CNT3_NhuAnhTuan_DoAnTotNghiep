@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sản phẩm | ElectroMart Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<div th:replace="~{admin/sidebar :: sidebar('products')}"></div>
+
+<main class="admin-main">
+    <header class="admin-topbar">
+        <div class="topbar-title">
+            <h1>Quản lý sản phẩm</h1>
+            <p>Danh sách sản phẩm trong hệ thống ElectroMart</p>
+        </div>
+
+        <div class="topbar-actions">
+            <a th:href="@{/admin/products/new}" class="btn btn-primary">
+                + Thêm sản phẩm
+            </a>
+        </div>
+    </header>
+
+    <section class="admin-content">
+        <div class="content-card">
+
+            <div class="content-header">
+                <h2>Danh sách sản phẩm</h2>
+                <span>
+                        Tổng số:
+                        <strong th:text="${page.totalElements}">0</strong> sản phẩm
+                    </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Hình ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Danh mục</th>
+                        <th>Thương hiệu</th>
+                        <th>Giá bán</th>
+                        <th>Tồn kho</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="sp : ${page.content}">
+                        <td th:text="${sp.id}">1</td>
+
+                        <td>
+                            <img th:if="${sp.imageUrl != null and !sp.imageUrl.isEmpty()}"
+                                 th:src="${sp.imageUrl}"
+                                 alt="Ảnh sản phẩm"
+                                 style="width:55px;height:55px;object-fit:cover;">
+
+                            <span th:unless="${sp.imageUrl != null and !sp.imageUrl.isEmpty()}">
+                                        Chưa có ảnh
+                                    </span>
+                        </td>
+
+                        <td th:text="${sp.tenSanPham}">Tên sản phẩm</td>
+
+                        <td th:text="${sp.danhMuc != null ? sp.danhMuc.tenDanhMuc : 'Chưa phân loại'}">
+                            Danh mục
+                        </td>
+
+                        <td th:text="${sp.thuongHieu}">Thương hiệu</td>
+
+                        <td th:text="${#numbers.formatDecimal(sp.gia, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            10.000.000 đ
+                        </td>
+
+                        <td th:text="${sp.soLuongKho}">0</td>
+
+                        <td>
+                            <span th:if="${sp.isActive}">Đang kinh doanh</span>
+                            <span th:unless="${sp.isActive}">Ngừng kinh doanh</span>
+                        </td>
+
+                        <td>
+                            <a th:href="@{/admin/products/{id}(id=${sp.id})}"
+                               class="btn btn-secondary">
+                                Sửa
+                            </a>
+
+                            <form th:action="@{/admin/products/{id}/delete(id=${sp.id})}"
+                                  method="post"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');">
+
+                                <button type="submit" class="btn btn-danger">
+                                    Xóa
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${page.content.isEmpty()}">
+                        <td colspan="9" style="text-align:center;">
+                            Chưa có sản phẩm nào trong hệ thống.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-product-pagination" th:if="${page.totalPages > 1}">
+                <p>Trang <strong th:text="${page.number + 1}">1</strong> / <strong th:text="${page.totalPages}">1</strong></p>
+                <nav class="admin-page-controls" aria-label="Phân trang sản phẩm">
+                    <a class="page-step" th:if="${page.hasPrevious()}" th:href="@{/admin/products(page=${page.number - 1},size=${page.size})}" aria-label="Trang trước">‹ <span>Trước</span></a>
+                    <span class="page-step is-disabled" th:unless="${page.hasPrevious()}" aria-disabled="true">‹ <span>Trước</span></span>
+
+                    <a class="page-number" th:if="${page.number > 2}" th:href="@{/admin/products(page=0,size=${page.size})}">1</a>
+                    <span class="page-ellipsis" th:if="${page.number > 3}" aria-hidden="true">…</span>
+                    <a class="page-number" th:each="pageNumber : ${visiblePages}"
+                       th:href="@{/admin/products(page=${pageNumber},size=${page.size})}"
+                       th:classappend="${pageNumber == page.number} ? ' is-current' : ''"
+                       th:attr="aria-current=${pageNumber == page.number ? 'page' : null}"
+                       th:text="${pageNumber + 1}">1</a>
+                    <span class="page-ellipsis" th:if="${page.number < page.totalPages - 4}" aria-hidden="true">…</span>
+                    <a class="page-number" th:if="${page.number < page.totalPages - 3}"
+                       th:href="@{/admin/products(page=${page.totalPages - 1},size=${page.size})}"
+                       th:text="${page.totalPages}">10</a>
+
+                    <a class="page-step" th:if="${page.hasNext()}" th:href="@{/admin/products(page=${page.number + 1},size=${page.size})}" aria-label="Trang sau"><span>Sau</span> ›</a>
+                    <span class="page-step is-disabled" th:unless="${page.hasNext()}" aria-disabled="true"><span>Sau</span> ›</span>
+                </nav>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

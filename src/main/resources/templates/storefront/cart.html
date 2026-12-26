@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giỏ hàng | ElectroMart</title>
+    <link rel="stylesheet" th:href="@{/css/storefront.css}">
+</head>
+<body class="storefront">
+<div th:replace="~{fragments/store-layout :: header('')}"></div>
+<main class="store-container store-main cart-main">
+    <div class="store-breadcrumb"><a th:href="@{/}">Trang chủ</a>　/　Giỏ hàng</div>
+    <section class="catalog-heading">
+        <div><h1>Giỏ hàng của bạn</h1><p>Kiểm tra sản phẩm và số lượng trước khi tiếp tục.</p></div>
+        <div class="catalog-count"><strong th:text="${cart.itemCount}">0</strong> sản phẩm</div>
+    </section>
+
+    <div class="cart-alert cart-success" th:if="${success}" th:text="${success}"></div>
+    <div class="cart-alert cart-error" th:if="${error}" th:text="${error}"></div>
+    <div class="cart-alert cart-warning-banner" th:if="${unpaidVnpayCount != null and unpaidVnpayCount > 0}">
+        <span>Bạn có <strong th:text="${unpaidVnpayCount}">1</strong> đơn hàng chưa hoàn tất thanh toán VNPay.</span>
+        <a th:href="@{/customer/orders}">Xem đơn để tiếp tục thanh toán →</a>
+    </div>
+
+    <div class="cart-empty" th:if="${#lists.isEmpty(cart.lines)}">
+        <p class="cart-eyebrow">GIỎ HÀNG ĐANG TRỐNG</p>
+        <h2>Bắt đầu tìm món phù hợp với bạn</h2>
+        <p>Sản phẩm bạn thêm sẽ được lưu trong giỏ hàng của tài khoản này.</p>
+        <a class="store-button" th:href="@{/products}">Khám phá sản phẩm</a>
+    </div>
+
+    <div class="cart-layout" th:unless="${#lists.isEmpty(cart.lines)}">
+        <section class="cart-lines" aria-label="Sản phẩm trong giỏ">
+            <article class="cart-line" th:each="line : ${cart.lines}">
+                <a class="cart-line-image" th:href="@{/products/{id}(id=${line.productId})}">
+                    <img th:if="${line.imageUrl != null and !#strings.isEmpty(line.imageUrl)}" th:src="${line.imageUrl}" th:alt="${line.name}" loading="lazy">
+                    <span th:unless="${line.imageUrl != null and !#strings.isEmpty(line.imageUrl)}">ElectroMart</span>
+                </a>
+                <div class="cart-line-info">
+                    <p class="product-brand" th:text="${line.brand != null ? line.brand : 'ElectroMart'}">Thương hiệu</p>
+                    <h2><a th:href="@{/products/{id}(id=${line.productId})}" th:text="${line.name}">Tên sản phẩm</a></h2>
+                    <p class="cart-line-price" th:text="${#numbers.formatDecimal(line.unitPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫ / sản phẩm'">0 ₫</p>
+                    <p class="cart-availability" th:if="${line.available}" th:text="${'Còn hàng · ' + line.availableStock + ' sản phẩm trong kho'}">Còn hàng</p>
+                    <p class="cart-availability cart-unavailable" th:unless="${line.available}" th:text="${line.availableStock < 1 ? 'Sản phẩm đang hết hàng hoặc ngừng kinh doanh.' : 'Số lượng trong giỏ vượt quá tồn kho hiện tại.'}">Không khả dụng</p>
+                    <div class="cart-line-actions">
+                        <form class="quantity-form" th:action="@{/cart/items/{id}/update(id=${line.cartItemId})}" method="post">
+                            <label class="sr-only" th:for="${'quantity-' + line.cartItemId}">Số lượng</label>
+                            <input th:id="${'quantity-' + line.cartItemId}" name="quantity" type="number" min="1" th:max="${line.availableStock > 0 ? line.availableStock : 1}" th:value="${line.quantity}" th:disabled="${line.availableStock < 1}">
+                            <button type="submit" class="cart-text-button" th:disabled="${line.availableStock < 1}">Cập nhật</button>
+                        </form>
+                        <form th:action="@{/cart/items/{id}/remove(id=${line.cartItemId})}" method="post">
+                            <button type="submit" class="cart-text-button cart-remove">Xóa</button>
+                        </form>
+                    </div>
+                </div>
+                <strong class="cart-line-subtotal" th:if="${line.available}" th:text="${#numbers.formatDecimal(line.subtotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                <strong class="cart-line-subtotal cart-unavailable" th:unless="${line.available}">—</strong>
+            </article>
+            <div class="cart-continue"><a th:href="@{/products}">← Tiếp tục mua sắm</a>
+                <form th:action="@{/cart/clear}" method="post"><button type="submit" class="cart-text-button cart-remove">Làm trống giỏ</button></form>
+            </div>
+        </section>
+
+        <aside class="cart-summary">
+            <p class="cart-eyebrow">TÓM TẮT GIỎ HÀNG</p>
+            <div class="summary-row"><span>Số lượng sản phẩm</span><strong th:text="${cart.itemCount}">0</strong></div>
+            <div class="summary-row summary-total"><span>Tạm tính sản phẩm còn đủ hàng</span><strong th:text="${#numbers.formatDecimal(cart.total, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong></div>
+            <p class="summary-note">Giá và tồn kho sẽ được kiểm tra lại trước khi thanh toán.</p>
+            <a class="store-button summary-button" th:href="@{/checkout}">Tiến hành đặt hàng</a>
+        </aside>
+    </div>
+</main>
+<div th:replace="~{fragments/store-layout :: footer}"></div>
+</body>
+</html>
